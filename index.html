@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#21362e">
+  <meta name="description" content="拾简 · 一款纯本地、离线可用的随手写作应用。">
+  <title>拾简 · 把片刻，写成文章</title>
+  <script>
+    try {
+      if (localStorage.getItem('shijian-theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (err) { /* 忽略 */ }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="apple-touch-icon" href="assets/icon-256.png">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <div id="sidebarScrim" class="sidebar-scrim" aria-hidden="true"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="导航与数据">
+      <div class="brand">
+        <img class="brand-mark" src="assets/icon.svg" width="44" height="44" alt="" draggable="false">
+        <div class="brand-copy">
+          <div class="brand-name">拾简</div>
+          <div class="brand-tag">把片刻，写成文章</div>
+        </div>
+        <button id="btnTheme" class="theme-toggle" type="button" aria-label="切换到暗黑模式" title="切换到暗黑模式" aria-pressed="false">
+          <svg class="icon theme-icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+          <svg class="icon theme-icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+        </button>
+        <button id="sidebarClose" class="sidebar-close" type="button" aria-label="关闭导航" title="关闭导航">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+
+      <button id="btnNewSidebar" class="btn-new" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-pen"></use></svg>
+        <span>写一篇新文章</span>
+      </button>
+
+      <div class="sidebar-scroll">
+        <div class="nav-label"><span>浏览</span></div>
+        <nav class="nav-list" aria-label="浏览方式">
+          <button class="nav-item" type="button" data-view="dates">
+            <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+            <span>日期归档</span>
+            <span class="nav-count" data-count-for="dates">0</span>
+          </button>
+          <button class="nav-item" type="button" data-view="all">
+            <svg class="icon" aria-hidden="true"><use href="#i-files"></use></svg>
+            <span>全部文章</span>
+            <span class="nav-count" data-count-for="all">0</span>
+          </button>
+          <button class="nav-item" type="button" data-view="unfiled">
+            <svg class="icon" aria-hidden="true"><use href="#i-inbox"></use></svg>
+            <span>未分类</span>
+            <span class="nav-count" data-count-for="unfiled">0</span>
+          </button>
+        </nav>
+
+        <div class="nav-label">
+          <span>我的文件夹</span>
+          <button id="btnAddFolder" class="folder-add" type="button" aria-label="新建文件夹" title="新建文件夹">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+          </button>
+        </div>
+        <div id="folderList" class="folder-list"></div>
+      </div>
+
+      <div id="dataCard" class="data-card" data-state="disconnected">
+        <button class="data-summary" id="dataSummaryBtn" type="button" aria-label="打开数据管理" title="数据管理">
+          <span class="data-dot" aria-hidden="true"></span>
+          <span class="data-text">
+            <strong id="dataStatusTitle">尚未连接本地文件</strong>
+            <small id="dataStatusFile">当前仅保存在浏览器</small>
+          </span>
+          <svg class="icon data-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+        </button>
+        <button class="btn-connect" id="btnDataPrimary" type="button" data-data-action="connect">
+          <span id="btnDataPrimaryText">连接数据文件</span>
+        </button>
+        <div class="data-secondary">
+          <button id="btnExport" class="data-mini-btn" type="button" title="导出当前全部状态为 JS 备份">
+            <svg class="icon" aria-hidden="true"><use href="#i-export"></use></svg>
+            <span>导出备份</span>
+          </button>
+          <button id="btnImport" class="data-mini-btn" type="button" title="从 JS 备份导入状态">
+            <svg class="icon" aria-hidden="true"><use href="#i-import"></use></svg>
+            <span>导入状态</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <section id="library" class="library" aria-label="文稿列表">
+      <header class="list-head">
+        <button id="btnOpenSidebar" class="menu-toggle" type="button" aria-label="打开导航" title="打开导航">
+          <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
+        </button>
+        <div class="list-heading">
+          <p id="listEyebrow" class="list-eyebrow">按日期翻阅</p>
+          <h1 id="viewTitle" class="view-title">日期归档</h1>
+        </div>
+        <span id="listCount" class="list-count">0 篇</span>
+      </header>
+
+      <div id="searchBox" class="search-box">
+        <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"></use></svg>
+        <input id="searchInput" type="search" placeholder="搜索标题与正文…" autocomplete="off" spellcheck="false" aria-label="搜索标题与正文">
+        <kbd class="search-kbd" id="searchKbd">Ctrl K</kbd>
+        <button id="searchClear" class="search-clear" type="button" aria-label="清除搜索" title="清除搜索" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+
+      <div id="articleList" class="article-list"></div>
+    </section>
+
+    <main id="workspace" class="workspace" aria-label="写作区">
+      <div id="fileBanner" class="file-banner" role="status" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <span id="fileBannerText"></span>
+        <button id="fileBannerBtn" class="file-banner-btn" type="button">恢复连接</button>
+      </div>
+
+      <div id="editorEmpty" class="editor-empty"></div>
+
+      <div id="editorShell" class="editor-shell" hidden>
+        <header class="editor-topbar">
+          <button id="btnMobileBack" class="editor-back" type="button" aria-label="返回文稿列表" title="返回文稿列表">
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+          </button>
+          <button id="savePill" class="save-pill" type="button" data-state="idle" title="点击立即保存">
+            <span class="save-dot" aria-hidden="true"></span>
+            <span id="savePillText">准备就绪</span>
+          </button>
+          <div class="topbar-spacer"></div>
+          <button id="btnImmersive" class="topbar-btn topbar-immersive" type="button" title="进入沉浸写作 (Ctrl+Shift+M)" aria-pressed="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-focus"></use></svg>
+            <span>沉浸</span>
+          </button>
+          <button id="btnDeleteArticle" class="topbar-btn topbar-delete" type="button" title="删除当前文章">
+            <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+            <span>删除</span>
+          </button>
+        </header>
+
+        <div id="editorScroll" class="editor-scroll">
+          <div class="editor-paper">
+            <div class="doc-meta">
+              <label class="meta-control" title="这篇文稿归档到的日期">
+                <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                <input id="articleDate" type="date" aria-label="文稿日期">
+              </label>
+              <label class="meta-control meta-folder" title="所属文件夹">
+                <svg class="icon" aria-hidden="true"><use href="#i-folder"></use></svg>
+                <select id="articleFolder" aria-label="所属文件夹"></select>
+                <svg class="icon meta-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+              </label>
+              <span class="doc-stat"><span id="wordCount">0 字</span></span>
+            </div>
+
+            <input id="articleTitle" class="article-title" type="text" maxlength="160" placeholder="给这篇文章起个标题…" autocomplete="off" spellcheck="false" aria-label="文章标题">
+
+            <div id="editorToolbar" class="editor-toolbar" role="toolbar" aria-label="文字格式">
+              <div class="tb-group">
+                <button class="tb-btn" id="btnUndo" type="button" title="撤销 (Ctrl+Z)" aria-label="撤销">
+                  <svg class="icon" aria-hidden="true"><use href="#i-undo"></use></svg>
+                </button>
+                <button class="tb-btn" id="btnRedo" type="button" title="重做 (Ctrl+Y)" aria-label="重做">
+                  <svg class="icon" aria-hidden="true"><use href="#i-redo"></use></svg>
+                </button>
+              </div>
+              <span class="tb-divider" aria-hidden="true"></span>
+              <div class="tb-group">
+                <select id="blockFormat" class="tb-select tb-block" title="段落样式" aria-label="段落样式">
+                  <option value="p">正文</option>
+                  <option value="h1">标题一</option>
+                  <option value="h2">标题二</option>
+                  <option value="h3">标题三</option>
+                  <option value="blockquote">引用</option>
+                </select>
+                <select id="fontFamily" class="tb-select tb-font" title="字体" aria-label="字体">
+                  <option value="Microsoft YaHei">雅黑</option>
+                  <option value="SimSun">宋体</option>
+                  <option value="KaiTi">楷体</option>
+                  <option value="FangSong">仿宋</option>
+                  <option value="Georgia">Georgia</option>
+                  <option value="Consolas">等宽</option>
+                </select>
+                <select id="fontSize" class="tb-select tb-size" title="字号（像素）" aria-label="字号">
+                  <option value="2">13</option>
+                  <option value="3">16</option>
+                  <option value="4">18</option>
+                  <option value="5">24</option>
+                  <option value="6">32</option>
+                  <option value="7">48</option>
+                </select>
+              </div>
+              <span class="tb-divider" aria-hidden="true"></span>
+              <div class="tb-group tb-glyph-group">
+                <button class="tb-btn" id="btnBold" type="button" title="加粗 (Ctrl+B)" aria-label="加粗" aria-pressed="false">
+                  <span class="tb-glyph tb-glyph-bold">B</span>
+                </button>
+                <button class="tb-btn" id="btnItalic" type="button" title="斜体 (Ctrl+I)" aria-label="斜体" aria-pressed="false">
+                  <span class="tb-glyph tb-glyph-italic">I</span>
+                </button>
+                <button class="tb-btn" id="btnUnderline" type="button" title="下划线 (Ctrl+U)" aria-label="下划线" aria-pressed="false">
+                  <span class="tb-glyph tb-glyph-underline">U</span>
+                </button>
+                <button class="tb-btn" id="btnStrike" type="button" title="删除线" aria-label="删除线" aria-pressed="false">
+                  <span class="tb-glyph tb-glyph-strike">S</span>
+                </button>
+              </div>
+              <span class="tb-divider" aria-hidden="true"></span>
+              <div class="tb-group">
+                <label class="tb-btn tb-color-btn" title="文字颜色">
+                  <span class="tb-glyph tb-glyph-color">A</span>
+                  <span class="tb-color-bar" id="foreColorBar"></span>
+                  <input id="foreColorInput" class="tb-color-input" type="color" value="#b64e32" aria-label="文字颜色">
+                </label>
+                <label class="tb-btn tb-color-btn" title="荧光笔高亮">
+                  <span class="tb-glyph tb-glyph-highlight">A</span>
+                  <span class="tb-color-bar" id="hiliteColorBar"></span>
+                  <input id="hiliteColorInput" class="tb-color-input" type="color" value="#ffe39a" aria-label="高亮颜色">
+                </label>
+              </div>
+              <span class="tb-divider" aria-hidden="true"></span>
+              <div class="tb-group">
+                <button class="tb-btn" id="btnAlignLeft" type="button" title="左对齐" aria-label="左对齐" aria-pressed="false">
+                  <svg class="icon" aria-hidden="true"><use href="#i-align-left"></use></svg>
+                </button>
+                <button class="tb-btn" id="btnAlignCenter" type="button" title="居中对齐" aria-label="居中对齐" aria-pressed="false">
+                  <svg class="icon" aria-hidden="true"><use href="#i-align-center"></use></svg>
+                </button>
+                <button class="tb-btn" id="btnAlignRight" type="button" title="右对齐" aria-label="右对齐" aria-pressed="false">
+                  <svg class="icon" aria-hidden="true"><use href="#i-align-right"></use></svg>
+                </button>
+              </div>
+              <span class="tb-divider" aria-hidden="true"></span>
+              <div class="tb-group">
+                <button class="tb-btn" id="btnBulletList" type="button" title="无序列表" aria-label="无序列表" aria-pressed="false">
+                  <svg class="icon" aria-hidden="true"><use href="#i-list-ul"></use></svg>
+                </button>
+                <button class="tb-btn" id="btnNumberedList" type="button" title="有序列表" aria-label="有序列表" aria-pressed="false">
+                  <svg class="icon" aria-hidden="true"><use href="#i-list-ol"></use></svg>
+                </button>
+                <button class="tb-btn" id="btnClearFormat" type="button" title="清除文字格式" aria-label="清除文字格式">
+                  <svg class="icon" aria-hidden="true"><use href="#i-eraser"></use></svg>
+                </button>
+              </div>
+              <span class="tb-divider" aria-hidden="true"></span>
+              <div class="tb-group">
+                <button class="tb-btn" id="btnInsertImage" type="button" title="插入图片" aria-label="插入图片">
+                  <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>
+                </button>
+              </div>
+            </div>
+
+            <div id="editorBody" class="editor-body is-empty" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false" data-placeholder="在这里写下此刻的想法…" aria-label="文章正文"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="immersiveBar" class="immersive-bar" data-state="idle" hidden>
+    <span class="immersive-status">
+      <span id="immersiveDot" class="save-dot" aria-hidden="true"></span>
+      <span id="immersiveStatus">已保存</span>
+    </span>
+    <span class="immersive-sep" aria-hidden="true"></span>
+    <span id="immersiveWordCount">0 字</span>
+    <button id="btnThemeImmersive" class="immersive-theme" type="button" aria-label="切换到暗黑模式" title="切换到暗黑模式" aria-pressed="false">
+      <svg class="icon theme-icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+      <svg class="icon theme-icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+    </button>
+    <button id="btnExitImmersive" class="immersive-exit" type="button" title="退出沉浸写作 (Esc)">
+      <span>退出沉浸</span><kbd>Esc</kbd>
+    </button>
+  </div>
+
+  <div id="folderMenu" class="folder-menu" role="menu" hidden>
+    <button type="button" role="menuitem" data-folder-action="rename">
+      <svg class="icon" aria-hidden="true"><use href="#i-pen"></use></svg><span>重命名</span>
+    </button>
+    <button type="button" role="menuitem" class="menu-danger" data-folder-action="delete">
+      <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg><span>删除文件夹</span>
+    </button>
+  </div>
+
+  <input id="importFileInput" type="file" accept=".js,.json,text/javascript,application/json" hidden>
+  <input id="imageFileInput" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,image/avif" multiple hidden>
+  <div id="imageResizeHandle" class="image-resize-handle" title="拖动调整图片大小" hidden></div>
+  <div id="imageDropIndicator" class="image-drop-indicator" hidden></div>
+  <div id="toastRegion" class="toast-region" role="status" aria-live="polite"></div>
+  <dialog id="modal" class="modal" aria-labelledby="modalTitle"></dialog>
+
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-files" viewBox="0 0 24 24"><path d="M8 3.5h6.5L19 8v10a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 18V6A2.5 2.5 0 0 1 8 3.5z"/><path d="M14.5 3.5V8H19M9 12h6M9 16h4"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.2l2 2.2H18a2.5 2.5 0 0 1 2.5 2.5v7.1A2.5 2.5 0 0 1 18 19.3H6a2.5 2.5 0 0 1-2.5-2.5z"/></symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13.5l2.2-8A1.6 1.6 0 0 1 7.75 4.4h8.5a1.6 1.6 0 0 1 1.55 1.1l2.2 8v4A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 13.5h4.4l1.4 2.2h4.4l1.4-2.2H20"/></symbol>
+      <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.25" style="fill:currentColor;stroke:none"/><circle cx="12" cy="12" r="1.25" style="fill:currentColor;stroke:none"/><circle cx="18.5" cy="12" r="1.25" style="fill:currentColor;stroke:none"/></symbol>
+      <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 14.5v3.2A2.3 2.3 0 0 0 7.3 20h9.4a2.3 2.3 0 0 0 2.3-2.3v-3.2"/></symbol>
+      <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 14.5v3.2A2.3 2.3 0 0 0 7.3 20h9.4a2.3 2.3 0 0 0 2.3-2.3v-3.2"/></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.2a.8.8 0 0 0 .8.8h7.8a.8.8 0 0 0 .8-.8L17.5 7M10 11v5M14 11v5"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2.2"/><path d="M16 8V6.2A2.2 2.2 0 0 0 13.8 4H6.2A2.2 2.2 0 0 0 4 6.2v9.6A2.2 2.2 0 0 0 6.2 18H8"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 6.5"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.01"/></symbol>
+      <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6M4.5 11.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6"/></symbol>
+      <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4.4-1 10-10a2.12 2.12 0 0 0-3-3l-10 10zM13.5 7.5l3 3M4 20h5"/></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5L4 10l5 5M4 10h10a5.5 5.5 0 0 1 5.5 5.5V17"/></symbol>
+      <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 5l5 5-5 5M20 10H10a5.5 5.5 0 0 0-5.5 5.5V17"/></symbol>
+      <symbol id="i-align-left" viewBox="0 0 24 24"><path d="M4 6h16M4 10.5h10M4 15h14M4 19.5h8"/></symbol>
+      <symbol id="i-align-center" viewBox="0 0 24 24"><path d="M4 6h16M7 10.5h10M5 15h14M8 19.5h8"/></symbol>
+      <symbol id="i-align-right" viewBox="0 0 24 24"><path d="M4 6h16M10 10.5h10M6 15h14M12 19.5h8"/></symbol>
+      <symbol id="i-list-ul" viewBox="0 0 24 24"><path d="M5 6.3h.01M5 12h.01M5 17.7h.01" style="stroke-width:2.8"/><path d="M9 6.3h11M9 12h11M9 17.7h11"/></symbol>
+      <symbol id="i-list-ol" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4 4.5l1.5-.8v4.1M3.6 10.9c.4-.7 1.1-1.1 1.9-1.1.9 0 1.5.5 1.5 1.2 0 .6-.4 1-1.5 2l-1.2 1.3h2.8M3.6 15.9h1.1c.7 0 1.2.4 1.2 1s-.5 1-1.2 1c-.6 0-1.1-.2-1.4-.6M7 19.3H3.6c.5 1 1.3 1.2 2.3 1.2"/></symbol>
+      <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M15 4.2l4.8 4.8a1.4 1.4 0 0 1 0 2L11 19.8H7L3.6 16.4a1.4 1.4 0 0 1 0-2L13 4.2a1.4 1.4 0 0 1 2 0zM8.2 8.5l7.3 7.3M10 19.8h10"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.8"/><circle cx="8.5" cy="10" r="1.5"/><path d="M4.5 16.5l4.4-4.2a1.4 1.4 0 0 1 1.9 0l3 2.9M13 14.5l1.8-1.7a1.4 1.4 0 0 1 1.9 0l2.8 2.7"/></symbol>
+      <symbol id="i-focus" viewBox="0 0 24 24"><path d="M9 4H6.5A2.5 2.5 0 0 0 4 6.5V9M15 4h2.5A2.5 2.5 0 0 1 20 6.5V9M20 15v2.5a2.5 2.5 0 0 1-2.5 2.5H15M9 20H6.5A2.5 2.5 0 0 1 4 17.5V15"/><path d="M8.5 12h7M12 8.5v7" style="stroke-width:1.6"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4" style="stroke-width:1.7"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- 本地数据文件：由拾简自动写入，也可单独作为 JS 备份导入。 -->
+  <script src="data/writing-data.js"></script>
+  <script src="js/persistence.js"></script>
+  <script src="js/rich-editor.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

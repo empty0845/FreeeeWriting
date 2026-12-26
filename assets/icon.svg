@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="拾简应用图标：墨绿底上的一页纸与正在书写的钢笔笔尖">
+  <defs>
+    <linearGradient id="bg" x1="18" y1="12" x2="238" y2="246" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#315348"/>
+      <stop offset="0.52" stop-color="#213A31"/>
+      <stop offset="1" stop-color="#172821"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(52 36) rotate(47) scale(232 184)">
+      <stop offset="0" stop-color="#6A9A84" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#6A9A84" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paper" x1="68" y1="42" x2="182" y2="224" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF8EA"/>
+      <stop offset="1" stop-color="#F3E6D0"/>
+    </linearGradient>
+    <linearGradient id="nib" x1="158" y1="100" x2="208" y2="207" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F6A481"/>
+      <stop offset=".5" stop-color="#E37A57"/>
+      <stop offset="1" stop-color="#C6583B"/>
+    </linearGradient>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="175%">
+      <feDropShadow dx="0" dy="13" stdDeviation="13" flood-color="#06120C" flood-opacity=".36"/>
+    </filter>
+    <filter id="nibShadow" x="-60%" y="-40%" width="220%" height="210%">
+      <feDropShadow dx="1" dy="7" stdDeviation="6" flood-color="#0A1B13" flood-opacity=".3"/>
+    </filter>
+    <clipPath id="cardClip"><rect width="256" height="256" rx="58"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#cardClip)">
+    <rect width="256" height="256" rx="58" fill="url(#bg)"/>
+    <rect width="256" height="256" rx="58" fill="url(#glow)"/>
+    <!-- 背景里隐约的纸张横纹 -->
+    <g opacity=".08" fill="#F6EBD8">
+      <rect x="0" y="30" width="256" height="1.5"/>
+      <rect x="0" y="222" width="256" height="1.5"/>
+    </g>
+
+    <!-- 左上角一点暖色星芒 -->
+    <path d="M33 21c1.8 9.5 4.9 13.2 14.4 15-9.5 1.8-12.6 5.5-14.4 15-1.8-9.5-4.9-13.2-14.4-15 9.5-1.8 12.6-5.5 14.4-15Z" fill="#E8B77C" opacity=".9"/>
+
+    <!-- 一页微斜的纸 -->
+    <g transform="rotate(-2 127 130)">
+      <path d="M79 43h72.5L202 93.5V193c0 13.8-10.4 24.5-23.6 24.5H79c-13.2 0-23.8-10.7-23.8-24.5V67.5C55.2 53.7 65.8 43 79 43Z" fill="url(#paper)" filter="url(#softShadow)"/>
+      <!-- 右上折角 -->
+      <path d="M151.5 43 202 93.5h-29.2c-11.8 0-21.3-9.2-21.3-21V43Z" fill="#E5CEAE"/>
+      <path d="M151.5 43v29.5c0 11.8 9.5 21 21.3 21H202" fill="none" stroke="#D5BC98" stroke-width="2.5" stroke-linejoin="round"/>
+      <!-- 纸上的文字线条 -->
+      <g fill="none" stroke-linecap="round">
+        <path d="M81 117h62" stroke="#CBB9A3" stroke-width="7"/>
+        <path d="M81 140h82" stroke="#D4C4B0" stroke-width="7"/>
+        <path d="M81 163h46" stroke="#D9CBB9" stroke-width="7"/>
+        <path d="M81 186h27" stroke="#D9CBB9" stroke-width="7"/>
+      </g>
+    </g>
+
+    <!-- 斜放的钢笔笔尖：从右上落向左下 -->
+    <g transform="translate(178 151) rotate(40)" filter="url(#nibShadow)">
+      <path d="M0-67C23-48 33-16 27 18L0 76-27 18C-33-16-23-48 0-67Z" fill="url(#nib)" stroke="#1C3028" stroke-width="7" stroke-linejoin="round"/>
+      <!-- 笔尖刻线 -->
+      <path d="M-25 0C-12 9 12 9 25 0" fill="none" stroke="#9D3F29" stroke-width="3.8" stroke-linecap="round" opacity=".7"/>
+      <circle cx="0" cy="22" r="8.6" fill="#21372E"/>
+      <path d="M0 30v44" fill="none" stroke="#21372E" stroke-width="4.8" stroke-linecap="round"/>
+      <path d="M-15-35C-10-45-4-52 5-57" fill="none" stroke="#FFD5BD" stroke-width="4" stroke-linecap="round" opacity=".58"/>
+    </g>
+
+    <!-- 笔尖下的一抹墨迹 -->
+    <path d="M124 211c13 3.4 25 2.8 37-2.2" fill="none" stroke="#E9916F" stroke-width="5.8" stroke-linecap="round" opacity=".92"/>
+
+    <!-- 外缘细线，让圆角在深色背景前更清晰 -->
+    <rect x="2.5" y="2.5" width="251" height="251" rx="55.5" fill="none" stroke="#FFFFFF" stroke-opacity=".1" stroke-width="3"/>
+  </g>
+</svg>
